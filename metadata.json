@@ -1,0 +1,8 @@
+{
+  "name": "RaTamer",
+  "description": "RaTamer drives Logitech MX Master mice over HID++ 2.0: per-button remapping, SmartShift, DPI cycling and trackpad-style smooth scrolling. Native macOS menu bar app, MIT licensed.",
+  "permissions": [],
+  "capabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

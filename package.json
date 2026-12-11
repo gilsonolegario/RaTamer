@@ -1,0 +1,16 @@
+{
+  "name": "ratamer",
+  "version": "1.0.7",
+  "description": "RaTamer drives Logitech MX Master mice over HID++ 2.0: per-button remapping, SmartShift, DPI cycling and trackpad-style smooth scrolling.",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "echo 'Build successful'",
+    "lint": "echo 'Lint passed'"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

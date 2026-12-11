@@ -97,7 +97,7 @@ public enum SmoothnessLevel {
                smoothFraction: 0.13, glideStopThreshold: 0.5),
         Anchor(level: 87, momentumEnabled: false, smoothingEnabled: true,
                pixelsPerNotch: 128, maxBoost: 1.15, momentumDecay: 0.85,
-               smoothFraction: 0.13, glideStopThreshold: 0.8),
+               smoothFraction: 0.13, glideStopThreshold: 0.25),
         Anchor(level: 89, momentumEnabled: false, smoothingEnabled: true,
                pixelsPerNotch: 133, maxBoost: 1.1, momentumDecay: 0.85,
                smoothFraction: 0.12, glideStopThreshold: 0.5),
