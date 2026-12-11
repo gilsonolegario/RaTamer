@@ -49,10 +49,17 @@ enum CrashReporter {
     static func signalFired(_ sig: Int32) {
         var bt = [UnsafeMutableRawPointer?](repeating: nil, count: 128)
         let count = backtrace(&bt, 128)
-        let name = String(cString: strsignal(sig))
-        writeAsync("═══ CRASH signal \(sig) (\(name)) at \(stamp()) ═══\n")
-        backtrace_symbols_fd(&bt, Int32(count), fd)
-        writeAsync("\n═══ END CRASH \(sig) ═══\n")
+        if fd >= 0 {
+            let header = "\n═══ CRASH SIGNAL ═══\n"
+            header.withCString { ptr in
+                _ = Darwin.write(fd, ptr, strlen(ptr))
+            }
+            backtrace_symbols_fd(&bt, Int32(count), fd)
+            let footer = "═══ END CRASH ═══\n"
+            footer.withCString { ptr in
+                _ = Darwin.write(fd, ptr, strlen(ptr))
+            }
+        }
         signal(sig, SIG_DFL)
         raise(sig)
     }

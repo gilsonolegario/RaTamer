@@ -8,7 +8,7 @@ if [ -z "$VERSION" ]; then
     VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' build/RaTamer.app/Contents/Info.plist 2>/dev/null || echo "")"
 fi
 if [ -z "$VERSION" ]; then
-    echo "No version given and no previous build found. Run ./scripts/build-app.sh first or pass a version:"
+    echo "No version given and no previous build found. Run APP_VERSION="$VERSION" SKIP_INSTALL=1 ./scripts/build-app.sh first or pass a version:"
     echo "  $0 0.9.0"
     exit 1
 fi
@@ -19,7 +19,7 @@ if [ "${2:-}" = "draft" ]; then
 fi
 
 echo "==> Building app (assinado com identidade local estável)..."
-./scripts/build-app.sh
+APP_VERSION="$VERSION" SKIP_INSTALL=1 ./scripts/build-app.sh
 
 echo "==> Creating zip..."
 ZIP="$ROOT/build/RaTamer-$VERSION.zip"

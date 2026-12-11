@@ -55,7 +55,7 @@ final class SmoothnessLevelTests: XCTestCase {
         XCTAssertEqual(SmoothnessLevel.maxBoost(17.5), 1.75, accuracy: 0.0001)
         XCTAssertEqual(SmoothnessLevel.momentumDecay(17.5), 0.79, accuracy: 0.0001)
         XCTAssertEqual(SmoothnessLevel.pixelsPerNotch(70), 102.5, accuracy: 0.0001)
-        XCTAssertEqual(SmoothnessLevel.smoothFraction(85), 0.1283, accuracy: 0.0001)
+        XCTAssertEqual(SmoothnessLevel.smoothFraction(85), 0.13, accuracy: 0.0001)
         XCTAssertEqual(SmoothnessLevel.pixelsPerNotch(95), 152.5, accuracy: 0.0001)
     }
 

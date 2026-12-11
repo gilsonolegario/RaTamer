@@ -55,11 +55,23 @@ public final class CGEventPoster: EventPoster {
     /// events into a terminal (where they land as text/commands in tmux).
     public var isFrontmostTerminal: () -> Bool = { false }
 
+    private let countLock = NSLock()
+    private var _blockedPostCount = 0
+    private var _terminalBlockedPostCount = 0
+
     /// Number of synthesized events suppressed because Accessibility is missing.
-    public private(set) var blockedPostCount = 0
+    public var blockedPostCount: Int {
+        countLock.lock()
+        defer { countLock.unlock() }
+        return _blockedPostCount
+    }
 
     /// Number of synthesized events suppressed because a terminal is frontmost.
-    public private(set) var terminalBlockedPostCount = 0
+    public var terminalBlockedPostCount: Int {
+        countLock.lock()
+        defer { countLock.unlock() }
+        return _terminalBlockedPostCount
+    }
 
     private static let axLog = RateLimitedLogger(interval: 5.0)
 
@@ -67,10 +79,13 @@ public final class CGEventPoster: EventPoster {
 
     private func guardAccessibility() -> Bool {
         guard isAccessibilityTrusted() else {
-            blockedPostCount += 1
+            countLock.lock()
+            _blockedPostCount += 1
+            let count = _blockedPostCount
+            countLock.unlock()
             if Self.axLog.shouldLog() {
                 Self.log.error(
-                    "Accessibility not granted — suppressing synthesized events (blocked=\(self.blockedPostCount, privacy: .public))"
+                    "Accessibility not granted — suppressing synthesized events (blocked=\(count, privacy: .public))"
                 )
             }
             return false
@@ -80,8 +95,11 @@ public final class CGEventPoster: EventPoster {
 
     private func guardNotTerminal() -> Bool {
         guard !isFrontmostTerminal() else {
-            terminalBlockedPostCount += 1
-            Self.log.info("terminal frontmost — suppressing synthesized event (blocked=\(self.terminalBlockedPostCount, privacy: .public))")
+            countLock.lock()
+            _terminalBlockedPostCount += 1
+            let count = _terminalBlockedPostCount
+            countLock.unlock()
+            Self.log.info("terminal frontmost — suppressing synthesized event (blocked=\(count, privacy: .public))")
             return false
         }
         return true
@@ -352,7 +370,7 @@ public final class ActionEngine {
     /// Builds the full character → key code map for the current keyboard layout.
     /// Must be called on the main thread only.
     private static func refillLayoutCache() {
-        guard let src = TISCopyCurrentKeyboardInputSource()?.takeUnretainedValue() else { return }
+        guard let src = TISCopyCurrentKeyboardInputSource()?.takeRetainedValue() else { return }
         guard let raw = TISGetInputSourceProperty(src, kTISPropertyUnicodeKeyLayoutData) else { return }
         let cfData = Unmanaged<CFData>.fromOpaque(raw).takeUnretainedValue()
         let data = cfData as Data

@@ -61,12 +61,20 @@ public final class IOHIDDeviceWrapper: HIDDevice {
         close()
     }
 
-    public var isOpen: Bool { true }
+    public var isOpen: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return !isClosed
+    }
 
     public func write(_ bytes: [UInt8]) throws {
-        let result = bytes.withUnsafeBufferPointer { buf in
-            IOHIDDeviceSetReport(device, kIOHIDReportTypeOutput,
-                                 Int(buf[0]), buf.baseAddress!, buf.count)
+        guard !bytes.isEmpty else {
+            throw HIDLocatorError.openFailed("write failed: empty report")
+        }
+        let result = bytes.withUnsafeBufferPointer { buf -> IOReturn in
+            guard let base = buf.baseAddress else { return kIOReturnBadArgument }
+            return IOHIDDeviceSetReport(device, kIOHIDReportTypeOutput,
+                                        Int(buf[0]), base, buf.count)
         }
         guard result == kIOReturnSuccess else {
             throw HIDLocatorError.openFailed("write failed: \(result)")

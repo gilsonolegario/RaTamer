@@ -37,6 +37,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         CrashReporter.addBreadcrumb("willTerminate")
+        CrashReporter.stop()
         AppModel.shared.stopEngine()
     }
 

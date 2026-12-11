@@ -95,6 +95,9 @@ final class HIDReportMailbox {
             if !reports.isEmpty {
                 return reports.removeFirst()
             }
+            if wakePending {
+                return nil
+            }
             if !condition.wait(until: deadline) { return nil }
         }
     }

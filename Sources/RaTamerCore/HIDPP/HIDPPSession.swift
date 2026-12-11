@@ -25,6 +25,7 @@ public final class HIDPPSession {
         return try service.getName() ?? name
     }
 
+    private let closeLock = NSLock()
     private var isClosed = false
 
     public init(device: HIDDevice, softwareID: UInt8 = 1) {
@@ -161,8 +162,10 @@ public final class HIDPPSession {
 
     /// Closes the underlying device exactly once. Safe to call repeatedly.
     public func close() {
-        guard !isClosed else { return }
+        closeLock.lock()
+        guard !isClosed else { closeLock.unlock(); return }
         isClosed = true
+        closeLock.unlock()
         device.close()
     }
 }

@@ -27,10 +27,19 @@ final class EngineController {
     private var _dpiService: AdjustableDPI?
     private var _batteryService: BatteryStatus?
     private var _hiResWheelService: HiResWheel?
-    private var smoothCoordinator: ScrollSmootherCoordinator?
+    private let stateLock = NSLock()
+    private var _smoothCoordinator: ScrollSmootherCoordinator?
+    private var smoothCoordinator: ScrollSmootherCoordinator? {
+        get { stateLock.lock(); defer { stateLock.unlock() }; return _smoothCoordinator }
+        set { stateLock.lock(); _smoothCoordinator = newValue; stateLock.unlock() }
+    }
+    private var _scrollSampleSink: ((ScrollSample) -> Void)?
     /// Where live scroll samples (raw + output) are forwarded while the
     /// scroll graph is visible. Wired by ScrollGraphView on appear/disappear.
-    var scrollSampleSink: ((ScrollSample) -> Void)?
+    var scrollSampleSink: ((ScrollSample) -> Void)? {
+        get { stateLock.lock(); defer { stateLock.unlock() }; return _scrollSampleSink }
+        set { stateLock.lock(); _scrollSampleSink = newValue; stateLock.unlock() }
+    }
     private var _stopped = false
     private let stoppedLock = NSLock()
     private var stopped: Bool {
@@ -101,7 +110,12 @@ final class EngineController {
     var onButtonReleased: ((_ cid: UInt16) -> Void)?
     var onControlsChanged: (([ControlInfo]) -> Void)?
     var onDPIChanged: ((_ dpi: UInt16) -> Void)?
-    private(set) var isConnected = false
+    private let connectedLock = NSLock()
+    private var _isConnected = false
+    private(set) var isConnected: Bool {
+        get { connectedLock.lock(); defer { connectedLock.unlock() }; return _isConnected }
+        set { connectedLock.lock(); _isConnected = newValue; connectedLock.unlock() }
+    }
     private(set) var controls: [ControlInfo] = []
     private(set) var deviceName = "HID++ device"
     private(set) var capabilities = DeviceCapabilities(hasReprogrammableControls: false,

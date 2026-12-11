@@ -125,7 +125,7 @@ do {
 
     if let wheelIndex = try session.getFeatureIndex(featureID: 0x2121, deviceIndex: 1) {
         if let resp = try session.request(deviceIndex: 1, featureIndex: wheelIndex,
-                                          functionID: 0x00), resp.count >= 5 {
+                                          functionID: 0x00), resp.count >= 6 {
             let multiplier = resp[4]
             let flags = resp[5]
             print(String(format: "HiResWheel (0x2121): multiplier=%d flags=0x%02X has_invert=%@ has_switch=%@",
@@ -151,8 +151,8 @@ do {
             } else {
                 mode &= ~0x04
             }
-            try session.request(deviceIndex: 1, featureIndex: wheelIndex,
-                                functionID: 0x02, params: [mode, 0, 0])
+            _ = try session.request(deviceIndex: 1, featureIndex: wheelIndex,
+                                    functionID: 0x02, params: [mode, 0, 0])
             print("Set wheel invert=\(setArg) (mode=0x\(String(format: "%02X", mode)))")
         }
     }
@@ -165,7 +165,7 @@ do {
             for sensor in 0..<count {
                 if let resp = try session.request(deviceIndex: 1, featureIndex: dpiIndex,
                                                   functionID: 0x02, params: [sensor]),
-                   resp.count >= 7 {
+                   resp.count >= 9 {
                     print(String(format: "  sensor %d: dpi=%d defaultDpi=%d",
                                  sensor, (Int(resp[5]) << 8) | Int(resp[6]),
                                  (Int(resp[7]) << 8) | Int(resp[8])))
@@ -183,8 +183,8 @@ do {
         }
         if let dpiArg = CommandLine.arguments.dropFirst().first(where: { $0.hasPrefix("dpi=") }) {
             let value = UInt16(dpiArg.dropFirst(4)) ?? 0
-            try session.request(deviceIndex: 1, featureIndex: dpiIndex,
-                                functionID: 0x03, params: [0, UInt8(value >> 8), UInt8(value & 0xFF)])
+            _ = try session.request(deviceIndex: 1, featureIndex: dpiIndex,
+                                    functionID: 0x03, params: [0, UInt8(value >> 8), UInt8(value & 0xFF)])
             print("Set DPI: \(value)")
         }
     }

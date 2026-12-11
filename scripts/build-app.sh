@@ -61,8 +61,8 @@ cat > "$APP/Contents/Info.plist" <<'EOF'
     <key>CFBundleExecutable</key><string>RaTamer</string>
     <key>CFBundleIconFile</key><string>RaTamer</string>
     <key>CFBundlePackageType</key><string>APPL</string>
-    <key>CFBundleShortVersionString</key><string>1.0.8</string>
-    <key>CFBundleVersion</key><string>11</string>
+    <key>CFBundleShortVersionString</key><string>${APP_VERSION:-1.0.8}</string>
+    <key>CFBundleVersion</key><string>${APP_BUILD:-11}</string>
     <key>LSMinimumSystemVersion</key><string>14.0</string>
     <key>LSUIElement</key><true/>
 </dict>
@@ -95,11 +95,13 @@ echo "Built and signed $APP (identity: $CODESIGN_IDENTITY)"
 # ======================================================================
 # INSTALL: stop running instance, copy to /Applications, relaunch.
 # ======================================================================
-INSTALL_DIR="/Applications/RaTamer.app"
-if [ -d "$INSTALL_DIR" ]; then
-    pkill -x RaTamer 2>/dev/null && sleep 1 || true
-    rm -rf "$INSTALL_DIR"
+if [ "${SKIP_INSTALL:-0}" != "1" ]; then
+    INSTALL_DIR="/Applications/RaTamer.app"
+    if [ -d "$INSTALL_DIR" ]; then
+        pkill -x RaTamer 2>/dev/null && sleep 1 || true
+        rm -rf "$INSTALL_DIR"
+    fi
+    cp -R "$APP" "$INSTALL_DIR"
+    open "$INSTALL_DIR"
+    echo "==> Installed to $INSTALL_DIR"
 fi
-cp -R "$APP" "$INSTALL_DIR"
-open "$INSTALL_DIR"
-echo "==> Installed to $INSTALL_DIR"

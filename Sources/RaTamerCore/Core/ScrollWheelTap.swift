@@ -19,6 +19,10 @@ public final class ScrollWheelTap {
         self.onNotch = onNotch
     }
 
+    deinit {
+        stop()
+    }
+
     public var isActive: Bool { tap != nil }
 
     public func start() {
@@ -71,17 +75,24 @@ public final class ScrollWheelTap {
         return true
     }
 
-    private static let handle: CGEventTapCallBack = { _, _, event, refcon in
+    private static let handle: CGEventTapCallBack = { _, type, event, refcon in
         guard let refcon else { return Unmanaged.passUnretained(event) }
-        let tap = Unmanaged<ScrollWheelTap>.fromOpaque(refcon).takeUnretainedValue()
+        let instance = Unmanaged<ScrollWheelTap>.fromOpaque(refcon).takeUnretainedValue()
+        if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
+            if let machPort = instance.tap {
+                CGEvent.tapEnable(tap: machPort, enable: true)
+                ScrollWheelTap.log.warning("scroll wheel tap re-enabled after system disable (type=\(type.rawValue, privacy: .public))")
+            }
+            return Unmanaged.passUnretained(event)
+        }
         let deltaX = event.getIntegerValueField(.scrollWheelEventDeltaAxis2)
         let deltaY = event.getIntegerValueField(.scrollWheelEventDeltaAxis1)
         let isContinuous = event.getIntegerValueField(.scrollWheelEventIsContinuous)
         let phase = event.getIntegerValueField(.scrollWheelEventScrollPhase)
         let pointDeltaX = event.getIntegerValueField(.scrollWheelEventPointDeltaAxis2)
-        let suppress = tap.process(deltaX: deltaX, deltaY: deltaY,
-                                   isContinuous: isContinuous, phase: phase,
-                                   pointDeltaX: pointDeltaX)
+        let suppress = instance.process(deltaX: deltaX, deltaY: deltaY,
+                                        isContinuous: isContinuous, phase: phase,
+                                        pointDeltaX: pointDeltaX)
         return suppress ? nil : Unmanaged.passUnretained(event)
     }
 }
