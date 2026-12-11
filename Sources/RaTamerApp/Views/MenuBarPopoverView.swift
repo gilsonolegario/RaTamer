@@ -54,6 +54,7 @@ struct MenuBarPopoverView: View {
         }
         .padding(12)
         .frame(width: 288)
+        .glassEffectCompat(.regular, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .onAppear {
             BatteryMonitor.shared.start()
             BatteryMonitor.shared.refresh()

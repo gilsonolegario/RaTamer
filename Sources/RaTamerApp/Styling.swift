@@ -9,12 +9,14 @@ struct SegmentedPillPicker<Item: Hashable>: View {
     @Binding var selection: Item
     var label: (Item) -> String
     var tint: Color = .accentColor
+    @State private var hoveredItem: Item?
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 6) {
                 ForEach(items, id: \.self) { item in
                     let isSelected = item == selection
+                    let isHovered = hoveredItem == item
 
                     Button {
                         withAnimation(.easeInOut(duration: 0.15)) {
@@ -23,7 +25,7 @@ struct SegmentedPillPicker<Item: Hashable>: View {
                     } label: {
                         Text(label(item))
                             .font(.caption.weight(isSelected ? .semibold : .medium))
-                            .foregroundStyle(isSelected ? tint : .secondary)
+                            .foregroundStyle(isSelected ? tint : (isHovered ? .primary : .secondary))
                             .lineLimit(1)
                             .padding(.horizontal, 10)
                             .padding(.vertical, 5)
@@ -33,16 +35,19 @@ struct SegmentedPillPicker<Item: Hashable>: View {
                                         .fill(tint.opacity(0.2))
                                         .overlay(
                                             Capsule()
-                                                .stroke(tint.opacity(0.3), lineWidth: 0.5)
+                                                .stroke(tint.opacity(0.35), lineWidth: 0.75)
                                         )
                                 } else {
                                     Capsule()
-                                        .fill(.quaternary)
+                                        .fill(isHovered ? Color.primary.opacity(0.10) : Color.primary.opacity(0.05))
                                 }
                             }
                             .contentShape(Capsule())
                     }
                     .buttonStyle(.plain)
+                    .onHover { hovered in
+                        hoveredItem = hovered ? item : (hoveredItem == item ? nil : hoveredItem)
+                    }
                 }
             }
         }
@@ -124,16 +129,18 @@ struct SegmentedPillRow: View {
     let segments: [(label: String, action: () -> Void, isHighlighted: Bool)]
     var tint: Color = .accentColor
     var compact: Bool = false
+    @State private var hoveredIndex: Int?
 
     var body: some View {
         HStack(spacing: compact ? 3 : 4) {
             ForEach(segments.indices, id: \.self) { index in
                 let seg = segments[index]
+                let isHovered = hoveredIndex == index
 
                 Button(action: seg.action) {
                     Text(seg.label)
                         .font(compact ? .caption.weight(seg.isHighlighted ? .semibold : .medium) : .callout.weight(seg.isHighlighted ? .semibold : .medium))
-                        .foregroundStyle(seg.isHighlighted ? tint : .secondary)
+                        .foregroundStyle(seg.isHighlighted ? tint : (isHovered ? .primary : .secondary))
                         .padding(.horizontal, compact ? 10 : 14)
                         .padding(.vertical, compact ? 4 : 6)
                         .background {
@@ -142,16 +149,19 @@ struct SegmentedPillRow: View {
                                     .fill(tint.opacity(0.2))
                                     .overlay(
                                         Capsule()
-                                            .stroke(tint.opacity(0.3), lineWidth: 0.5)
+                                            .stroke(tint.opacity(0.35), lineWidth: 0.75)
                                     )
                             } else {
                                 Capsule()
-                                    .fill(.quaternary)
+                                    .fill(isHovered ? Color.primary.opacity(0.10) : Color.primary.opacity(0.05))
                             }
                         }
                         .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
+                .onHover { hovered in
+                    hoveredIndex = hovered ? index : (hoveredIndex == index ? nil : hoveredIndex)
+                }
             }
         }
     }
@@ -181,11 +191,12 @@ struct RatCard<Content: View>: View {
     @ViewBuilder let content: Content
 
     var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
         content
             .padding(14)
-            .background(.quaternary.opacity(0.35), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .glassEffectCompat(.regular, in: shape)
             .overlay(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                shape
                     .stroke(Color.primary.opacity(0.08), lineWidth: 0.75)
             )
     }
